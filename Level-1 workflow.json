@@ -1,0 +1,70 @@
+{
+  "name": "Level-1 workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        80
+      ],
+      "id": "9b1b91b6-7d04-40b9-9ecc-46548c2dd887",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "content": "## My First Workflow\n**Dipali** ",
+        "height": 128
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -48,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "bf176f6c-0a82-42e7-b839-35035c03f8c9",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "resource": "all",
+        "additionalFields": {
+          "keyword": "Automation"
+        }
+      },
+      "type": "n8n-nodes-base.hackerNews",
+      "typeVersion": 1,
+      "position": [
+        64,
+        80
+      ],
+      "id": "c9ec5765-de35-4255-9d1e-61e92f97ea70",
+      "name": "Hacker News"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Hacker News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d3bde21e-73ec-451e-9c23-7a048d20b8d0",
+  "meta": {
+    "instanceId": "f307783b4467cad195585fa9d6f4e2496765217ebabddf0544383eb9f85e4af4"
+  },
+  "id": "7PljjNvkbkJ6vAIe",
+  "tags": []
+}

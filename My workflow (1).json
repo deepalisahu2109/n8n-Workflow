@@ -1,0 +1,578 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://internal.users.n8n.cloud/webhook/custom-erp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "unique_id",
+              "value": " cbc2ef4c3818855d36a2678a8faeb077"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -384,
+        -32
+      ],
+      "id": "ee2f6545-f85f-49c4-888d-220413ac7ad9",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "XLS48nXR6CiIYvFc",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5b31769d-bd52-4614-b802-cff0eaf89173",
+              "leftValue": "={{ $json.orderStatus }}",
+              "rightValue": "processing",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -144,
+        -16
+      ],
+      "id": "539ad381-58ef-4ba2-95cd-bfa469dcb8da",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2d43a305-d85a-46d6-86f7-303d4f4485ed",
+              "name": "OrderID",
+              "value": "={{ $json.orderID }}",
+              "type": "number"
+            },
+            {
+              "id": "8769540e-fbdd-4c7f-b52c-69637b950ce2",
+              "name": "Emp_Name",
+              "value": "={{ $('HTTP Request1').item.json.employeeName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        48,
+        -176
+      ],
+      "id": "b6d5fbb1-5b01-4df2-abe8-4775cffe5e68",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appCh4iWQGPcgsLmG",
+          "mode": "list",
+          "cachedResultName": "n8n Begginner Course",
+          "cachedResultUrl": "https://airtable.com/appCh4iWQGPcgsLmG"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblqO1BvOYv54jsjp",
+          "mode": "list",
+          "cachedResultName": "processing",
+          "cachedResultUrl": "https://airtable.com/appCh4iWQGPcgsLmG/tblqO1BvOYv54jsjp"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "OrderID": "={{ $json.OrderID }}",
+            "Employee Name": "={{ $json.Emp_Name }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "OrderID",
+              "displayName": "OrderID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Employee Name",
+              "displayName": "Employee Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        -192
+      ],
+      "id": "23774a4b-4ec0-4403-a79c-d0d59825051b",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "DDKJKV0sUpqGlb9g",
+          "name": "Airtable n8n Beggenner Course base"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let items = $input.all();\nlet totalBooked = items.length;\nlet bookedSum = 0;\n\nfor (let i=0; i < items.length; i++) {\n  bookedSum = bookedSum + items[i].json.orderPrice;\n}\n\nreturn [{ json: {totalBooked, bookedSum} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        80
+      ],
+      "id": "4eb29bd0-f7cd-4211-8d58-9c49b2a1f398",
+      "name": "Code in JavaScript",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=This week we've {{$json[\"totalBooked\"]}} booked orders with a total value of {{$json[\"bookedsum\"]}}. My Unique ID: {{ $('HTTP Request1').params[\"headerParameters\"][\"parameters\"][0][\"value\"] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        272,
+        80
+      ],
+      "id": "ac87f3de-d0e6-410e-a73c-316b35f1d408",
+      "name": "Discord",
+      "webhookId": "582dbb6f-db7e-4fc2-982e-938b3233dc38",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "DO7JJcPoAJprJNCQ",
+          "name": "N8N Discord Server"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -752,
+        -16
+      ],
+      "id": "514d0d15-4239-4614-90d0-c5b2c8f3fc4e",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {
+    "HTTP Request1": [
+      {
+        "json": {
+          "orderID": 1,
+          "customerID": 8,
+          "employeeName": "Mario",
+          "orderPrice": 150.32,
+          "orderStatus": "processing"
+        }
+      },
+      {
+        "json": {
+          "orderID": 2,
+          "customerID": 5,
+          "employeeName": "Mario",
+          "orderPrice": 161.1,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 3,
+          "customerID": 1,
+          "employeeName": "Samir",
+          "orderPrice": 111.19,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 4,
+          "customerID": 2,
+          "employeeName": "Amelie",
+          "orderPrice": 61.16,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 5,
+          "customerID": 10,
+          "employeeName": "Amelie",
+          "orderPrice": 191.36,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 6,
+          "customerID": 2,
+          "employeeName": "Mario",
+          "orderPrice": 165.65,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 7,
+          "customerID": 9,
+          "employeeName": "Amelie",
+          "orderPrice": 135.02,
+          "orderStatus": "processing"
+        }
+      },
+      {
+        "json": {
+          "orderID": 8,
+          "customerID": 4,
+          "employeeName": "Mario",
+          "orderPrice": 163.38,
+          "orderStatus": "processing"
+        }
+      },
+      {
+        "json": {
+          "orderID": 9,
+          "customerID": 10,
+          "employeeName": "Sarah",
+          "orderPrice": 153.01,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 10,
+          "customerID": 8,
+          "employeeName": "Sarah",
+          "orderPrice": 164.88,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 11,
+          "customerID": 3,
+          "employeeName": "Sarah",
+          "orderPrice": 90.56,
+          "orderStatus": "processing"
+        }
+      },
+      {
+        "json": {
+          "orderID": 12,
+          "customerID": 6,
+          "employeeName": "Mario",
+          "orderPrice": 168.48,
+          "orderStatus": "processing"
+        }
+      },
+      {
+        "json": {
+          "orderID": 13,
+          "customerID": 1,
+          "employeeName": "Mario",
+          "orderPrice": 138.99,
+          "orderStatus": "processing"
+        }
+      },
+      {
+        "json": {
+          "orderID": 14,
+          "customerID": 9,
+          "employeeName": "Yoko",
+          "orderPrice": 108.7,
+          "orderStatus": "processing"
+        }
+      },
+      {
+        "json": {
+          "orderID": 15,
+          "customerID": 9,
+          "employeeName": "Samir",
+          "orderPrice": 32.58,
+          "orderStatus": "processing"
+        }
+      },
+      {
+        "json": {
+          "orderID": 16,
+          "customerID": 4,
+          "employeeName": "Amelie",
+          "orderPrice": 124.97,
+          "orderStatus": "processing"
+        }
+      },
+      {
+        "json": {
+          "orderID": 17,
+          "customerID": 8,
+          "employeeName": "Amelie",
+          "orderPrice": 133.79,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 18,
+          "customerID": 5,
+          "employeeName": "Sarah",
+          "orderPrice": 192.3,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 19,
+          "customerID": 2,
+          "employeeName": "Samir",
+          "orderPrice": 24.07,
+          "orderStatus": "processing"
+        }
+      },
+      {
+        "json": {
+          "orderID": 20,
+          "customerID": 2,
+          "employeeName": "Amelie",
+          "orderPrice": 101.71,
+          "orderStatus": "processing"
+        }
+      },
+      {
+        "json": {
+          "orderID": 21,
+          "customerID": 5,
+          "employeeName": "Mario",
+          "orderPrice": 160.08,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 22,
+          "customerID": 10,
+          "employeeName": "Amelie",
+          "orderPrice": 102.58,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 23,
+          "customerID": 3,
+          "employeeName": "Yoko",
+          "orderPrice": 48.37,
+          "orderStatus": "processing"
+        }
+      },
+      {
+        "json": {
+          "orderID": 24,
+          "customerID": 8,
+          "employeeName": "Mario",
+          "orderPrice": 55.9,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 25,
+          "customerID": 4,
+          "employeeName": "Sarah",
+          "orderPrice": 27.76,
+          "orderStatus": "processing"
+        }
+      },
+      {
+        "json": {
+          "orderID": 26,
+          "customerID": 7,
+          "employeeName": "Mario",
+          "orderPrice": 78.7,
+          "orderStatus": "processing"
+        }
+      },
+      {
+        "json": {
+          "orderID": 27,
+          "customerID": 2,
+          "employeeName": "Mario",
+          "orderPrice": 153.73,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 28,
+          "customerID": 6,
+          "employeeName": "Sarah",
+          "orderPrice": 165.65,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 29,
+          "customerID": 6,
+          "employeeName": "Mario",
+          "orderPrice": 138.99,
+          "orderStatus": "booked"
+        }
+      },
+      {
+        "json": {
+          "orderID": 30,
+          "customerID": 7,
+          "employeeName": "Sarah",
+          "orderPrice": 139.77,
+          "orderStatus": "booked"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "availableInMCP": false
+  },
+  "versionId": "4003d88b-0023-42a6-acc1-976c46f7a5ba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f307783b4467cad195585fa9d6f4e2496765217ebabddf0544383eb9f85e4af4"
+  },
+  "id": "C6CfplhPjBD624kz",
+  "tags": []
+}
